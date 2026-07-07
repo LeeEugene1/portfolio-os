@@ -4,17 +4,25 @@ import {
   FileText,
   Mail,
   ShoppingBag,
+  Timer,
   type LucideIcon,
 } from "lucide-react";
 import {
   CalculatorApp,
   ContactApp,
+  PomodoroApp,
   PortfolioApp,
   ResumeApp,
   StoreApp,
 } from "@/apps/app-content";
 
-export type AppId = "portfolio" | "store" | "resume" | "contact" | "calculator";
+export type AppId =
+  | "portfolio"
+  | "store"
+  | "resume"
+  | "contact"
+  | "calculator"
+  | "pomodoro";
 
 export type DesktopApp = {
   id: AppId;
@@ -77,6 +85,15 @@ export const desktopApps: DesktopApp[] = [
     defaultSize: { width: 300, height: 500 },
     defaultPosition: { x: 760, y: 84 },
     content: CalculatorApp,
+  },
+  {
+    id: "pomodoro",
+    label: "Pomodoro",
+    title: "Pomodoro",
+    icon: Timer,
+    defaultSize: { width: 640, height: 500 },
+    defaultPosition: { x: 700, y: 132 },
+    content: PomodoroApp,
   },
 ];
 

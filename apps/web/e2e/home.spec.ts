@@ -9,12 +9,29 @@ test("renders the portfolio OS home screen", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Portfolio" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Store" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open Pomodoro" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Running applications" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Dock Portfolio: focus" }),
   ).toBeVisible();
+});
+
+test("opens Pomodoro and starts a selected todo", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Open Pomodoro" }).click();
+  await expect(page.getByRole("dialog", { name: "Pomodoro" })).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Todo" }).fill("Review portfolio");
+  await page.getByRole("button", { name: "Add" }).click();
+  await expect(
+    page.getByRole("button", { name: "Review portfolio 0 pomo" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
 
 test("minimizes and restores windows from the dock", async ({ page }) => {
