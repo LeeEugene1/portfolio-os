@@ -3,8 +3,10 @@
 import Image from "next/image";
 import { type MouseEvent, useEffect, useState } from "react";
 import { CalculatorApp } from "./calculator/calculator-app";
+import { PomodoroApp } from "./pomodoro/pomodoro-app";
 
 export { StoreApp } from "./store-app";
+export { PomodoroApp };
 
 type PortfolioItem =
   | string

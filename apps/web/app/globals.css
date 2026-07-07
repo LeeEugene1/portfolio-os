@@ -1937,9 +1937,289 @@ button.app-link {
     gap: 6px;
   }
 
-  .contact-link {
+.contact-link {
     min-height: 82px;
     padding: 12px 14px;
+  }
+}
+
+.pomodoro-app {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.9fr) minmax(260px, 1.1fr);
+  gap: 14px;
+  min-height: 100%;
+  padding: 14px;
+  background: #f5f0e8;
+  color: #292724;
+}
+
+.pomodoro-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  border: 1px solid #d8cfc1;
+  border-radius: 8px;
+  background: #fffaf2;
+  padding: 14px;
+}
+
+.pomodoro-timer-panel {
+  align-content: space-between;
+}
+
+.pomodoro-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pomodoro-mode-tab {
+  min-height: 34px;
+  border: 1px solid #d4c2aa;
+  border-radius: 6px;
+  background: #f3e5d3;
+  color: #44392c;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pomodoro-mode-tab[aria-pressed="true"] {
+  border-color: #bf463b;
+  background: #bf463b;
+  color: #fffaf2;
+}
+
+.pomodoro-timer {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px 8px;
+  text-align: center;
+}
+
+.pomodoro-current-mode {
+  color: #6b5d4c;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.pomodoro-time {
+  color: #202124;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  tabular-nums: lining-nums;
+}
+
+.pomodoro-selected-task {
+  min-height: 22px;
+  margin: 0;
+  color: #5f574e;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pomodoro-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.pomodoro-primary,
+.pomodoro-secondary,
+.pomodoro-todo-form button,
+.pomodoro-todo-done {
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pomodoro-primary {
+  background: #1f7a6f;
+  color: #ffffff;
+}
+
+.pomodoro-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.pomodoro-secondary,
+.pomodoro-todo-done {
+  border-color: #d1c7b9;
+  background: #ffffff;
+  color: #44392c;
+}
+
+.pomodoro-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.pomodoro-stats div {
+  display: grid;
+  gap: 4px;
+  border-radius: 6px;
+  background: #ece1d4;
+  padding: 10px;
+}
+
+.pomodoro-stats dt,
+.pomodoro-stats dd {
+  margin: 0;
+}
+
+.pomodoro-stats dt {
+  color: #6b5d4c;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pomodoro-stats dd {
+  color: #292724;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.pomodoro-todo-form {
+  display: grid;
+  gap: 8px;
+}
+
+.pomodoro-todo-form label {
+  color: #5f574e;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.pomodoro-todo-form div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.pomodoro-todo-form input {
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid #d1c7b9;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #292724;
+  font: inherit;
+  padding: 0 10px;
+}
+
+.pomodoro-todo-form button {
+  background: #202124;
+  color: #ffffff;
+  padding: 0 14px;
+}
+
+.pomodoro-todo-list {
+  display: grid;
+  gap: 8px;
+  max-height: 280px;
+  margin: 0;
+  overflow: auto;
+  padding: 0;
+}
+
+.pomodoro-todo-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  list-style: none;
+}
+
+.pomodoro-todo-select {
+  display: grid;
+  min-width: 0;
+  min-height: 48px;
+  justify-items: start;
+  gap: 3px;
+  border: 1px solid #d1c7b9;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #292724;
+  cursor: pointer;
+  font: inherit;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.pomodoro-todo-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.pomodoro-todo-item[data-selected="true"] .pomodoro-todo-select {
+  border-color: #1f7a6f;
+  box-shadow: inset 4px 0 0 #1f7a6f;
+}
+
+.pomodoro-todo-select span {
+  overflow-wrap: anywhere;
+  font-weight: 800;
+}
+
+.pomodoro-todo-select small {
+  color: #786a59;
+  font-weight: 700;
+}
+
+.pomodoro-empty {
+  margin: 0;
+  color: #6b5d4c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pomodoro-primary:hover:not(:disabled),
+.pomodoro-secondary:hover,
+.pomodoro-mode-tab:hover,
+.pomodoro-todo-form button:hover,
+.pomodoro-todo-select:hover:not(:disabled),
+.pomodoro-todo-done:hover {
+  filter: brightness(0.96);
+}
+
+@media (max-width: 720px) {
+  .pomodoro-app {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .pomodoro-panel {
+    padding: 10px;
+  }
+
+  .pomodoro-time {
+    font-size: 48px;
+  }
+
+  .pomodoro-mode-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .pomodoro-controls,
+  .pomodoro-todo-form div,
+  .pomodoro-todo-item {
+    grid-template-columns: 1fr;
+  }
+
+  .pomodoro-todo-list {
+    max-height: none;
   }
 }
 

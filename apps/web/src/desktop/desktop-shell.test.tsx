@@ -24,6 +24,7 @@ describe("DesktopShell", () => {
       "Resume",
       "Contact",
       "Calculator",
+      "Pomodoro",
     ]) {
       expect(
         container.querySelector(`[aria-label="Open ${appName}"]`),
@@ -115,6 +116,22 @@ describe("DesktopShell", () => {
     expect(
       screen.queryByRole("dialog", { name: "Store" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("opens the Pomodoro app from its desktop icon", () => {
+    render(<DesktopShell />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Pomodoro" }));
+
+    const pomodoroWindow = screen.getByRole("dialog", { name: "Pomodoro" });
+
+    expect(pomodoroWindow).toBeInTheDocument();
+    expect(
+      within(pomodoroWindow).getByLabelText("Pomodoro timer"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Dock Pomodoro: focus" }),
+    ).toHaveAttribute("data-running", "true");
   });
 
   it("opens new desktop windows with a cascading creation offset", () => {
