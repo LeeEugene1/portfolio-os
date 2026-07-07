@@ -5,6 +5,7 @@ import { pomodoroStorageKey } from "./pomodoro-storage";
 
 describe("PomodoroApp", () => {
   beforeEach(() => {
+    document.title = "Portfolio OS";
     window.localStorage.clear();
   });
 
@@ -48,6 +49,29 @@ describe("PomodoroApp", () => {
     expect(
       screen.getByRole("button", { name: "Short break" }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("shows the active timer in the browser tab title", () => {
+    vi.useFakeTimers();
+    render(<PomodoroApp />);
+
+    fireEvent.change(screen.getByLabelText("Todo"), {
+      target: { value: "Update tab title" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(document.title).toBe("25:00 · Focus · Portfolio OS");
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(document.title).toBe("24:59 · Focus · Portfolio OS");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+
+    expect(document.title).toBe("Portfolio OS");
   });
 
   it("restores todos from localStorage", () => {

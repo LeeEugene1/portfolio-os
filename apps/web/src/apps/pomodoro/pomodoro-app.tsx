@@ -15,6 +15,7 @@ import {
 } from "./pomodoro-storage";
 
 const modeOptions: PomodoroMode[] = ["focus", "shortBreak", "longBreak"];
+const defaultDocumentTitle = "Portfolio OS";
 
 export function PomodoroApp() {
   const [state, dispatch] = useReducer(reducePomodoroInput, initialPomodoroState);
@@ -53,6 +54,25 @@ export function PomodoroApp() {
 
     return () => window.clearInterval(intervalId);
   }, [state.status]);
+
+  useEffect(() => {
+    if (!hasLoaded) {
+      return;
+    }
+
+    if (state.status === "idle") {
+      document.title = defaultDocumentTitle;
+      return;
+    }
+
+    document.title = `${formatPomodoroTime(
+      state.remainingSeconds,
+    )} · ${getPomodoroModeLabel(state.mode)} · ${defaultDocumentTitle}`;
+
+    return () => {
+      document.title = defaultDocumentTitle;
+    };
+  }, [hasLoaded, state.mode, state.remainingSeconds, state.status]);
 
   function submitTodo(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
