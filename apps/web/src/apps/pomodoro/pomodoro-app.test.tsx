@@ -30,6 +30,51 @@ describe("PomodoroApp", () => {
     expect(screen.getByRole("button", { name: "Start" })).not.toBeDisabled();
   });
 
+  it("edits and deletes todos", () => {
+    render(<PomodoroApp />);
+
+    fireEvent.change(screen.getByLabelText("Todo"), {
+      target: { value: "Draft task" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Edit Draft task"), {
+      target: { value: "Updated task" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(screen.getAllByText("Updated task")).toHaveLength(2);
+    expect(screen.queryByText("Draft task")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(screen.queryByText("Updated task")).not.toBeInTheDocument();
+    expect(screen.getByText("Add a todo to start a focus session.")).toBeInTheDocument();
+  });
+
+  it("shows todo based progress stats", () => {
+    render(<PomodoroApp />);
+
+    for (const title of ["First task", "Second task"]) {
+      fireEvent.change(screen.getByLabelText("Todo"), {
+        target: { value: title },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    }
+
+    const secondTaskItem = screen.getByText("Second task").closest("li");
+
+    expect(screen.getByText("Todos")).toBeInTheDocument();
+    expect(screen.getByText("0/2")).toBeInTheDocument();
+
+    fireEvent.click(
+      within(secondTaskItem as HTMLElement).getByRole("button", { name: "Done" }),
+    );
+
+    expect(screen.getByText("1/2")).toBeInTheDocument();
+  });
+
   it("increments the selected todo count when focus finishes", () => {
     vi.useFakeTimers();
     render(<PomodoroApp />);

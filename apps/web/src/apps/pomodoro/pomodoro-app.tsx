@@ -1,5 +1,16 @@
 "use client";
 
+import {
+  DndContext,
+  PointerSensor,
+  type DragEndEvent,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
+import { GripVertical } from "lucide-react";
 import { useEffect, useReducer, useState } from "react";
 import type { FormEvent } from "react";
 import {
@@ -8,6 +19,7 @@ import {
   initialPomodoroState,
   reducePomodoroInput,
   type PomodoroMode,
+  type PomodoroTodo,
 } from "./pomodoro-logic";
 import {
   loadPomodoroState,
@@ -19,9 +31,12 @@ const defaultDocumentTitle = "Portfolio OS";
 
 export function PomodoroApp() {
   const [state, dispatch] = useReducer(reducePomodoroInput, initialPomodoroState);
+  const [editingTodoId, setEditingTodoId] = useState<string | null>(null);
+  const [editingTodoTitle, setEditingTodoTitle] = useState("");
   const [todoTitle, setTodoTitle] = useState("");
   const [hasLoaded, setHasLoaded] = useState(false);
   const selectedTodo = state.todos.find((todo) => todo.id === state.selectedTodoId);
+  const doneTodoCount = state.todos.filter((todo) => todo.isDone).length;
   const canStart = state.mode !== "focus" || Boolean(selectedTodo);
   const primaryActionLabel =
     state.status === "running"
@@ -29,6 +44,13 @@ export function PomodoroApp() {
       : state.status === "paused"
         ? "Resume"
         : "Start";
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 6,
+      },
+    }),
+  );
 
   useEffect(() => {
     dispatch({ type: "hydrate", state: loadPomodoroState(window.localStorage) });
@@ -80,8 +102,44 @@ export function PomodoroApp() {
     setTodoTitle("");
   }
 
+  function startEditingTodo(todoId: string, title: string) {
+    setEditingTodoId(todoId);
+    setEditingTodoTitle(title);
+  }
+
+  function cancelEditingTodo() {
+    setEditingTodoId(null);
+    setEditingTodoTitle("");
+  }
+
+  function submitEditedTodo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!editingTodoId || !editingTodoTitle.trim()) {
+      return;
+    }
+
+    dispatch({
+      type: "editTodo",
+      id: editingTodoId,
+      title: editingTodoTitle,
+    });
+    cancelEditingTodo();
+  }
+
   function togglePrimaryAction() {
     dispatch({ type: state.status === "running" ? "pause" : "start" });
+  }
+
+  function handleTodoDragEnd(event: DragEndEvent) {
+    const activeId = String(event.active.id);
+    const overId = event.over ? String(event.over.id) : null;
+
+    if (!overId || activeId === overId) {
+      return;
+    }
+
+    dispatch({ type: "reorderTodo", activeId, overId });
   }
 
   return (
@@ -133,12 +191,14 @@ export function PomodoroApp() {
 
         <dl className="pomodoro-stats">
           <div>
-            <dt>Focuses</dt>
-            <dd>{state.completedFocusSessions}</dd>
+            <dt>Done</dt>
+            <dd>{doneTodoCount}</dd>
           </div>
           <div>
-            <dt>Cycle</dt>
-            <dd>{(state.completedFocusSessions % 4) + 1}/4</dd>
+            <dt>Todos</dt>
+            <dd>
+              {doneTodoCount}/{state.todos.length}
+            </dd>
           </div>
         </dl>
       </section>
@@ -157,38 +217,163 @@ export function PomodoroApp() {
           </div>
         </form>
 
-        <ul className="pomodoro-todo-list" aria-label="Pomodoro todos">
-          {state.todos.map((todo) => (
-            <li
-              className="pomodoro-todo-item"
-              data-selected={state.selectedTodoId === todo.id}
-              key={todo.id}
-            >
-              <button
-                aria-pressed={state.selectedTodoId === todo.id}
-                className="pomodoro-todo-select"
-                disabled={todo.isDone}
-                onClick={() => dispatch({ type: "selectTodo", id: todo.id })}
-                type="button"
-              >
-                <span>{todo.title}</span>
-                <small>{todo.completedPomodoros} pomo</small>
-              </button>
-              <button
-                className="pomodoro-todo-done"
-                onClick={() => dispatch({ type: "toggleTodo", id: todo.id })}
-                type="button"
-              >
-                {todo.isDone ? "Undo" : "Done"}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <DndContext sensors={sensors} onDragEnd={handleTodoDragEnd}>
+          <ul className="pomodoro-todo-list" aria-label="Pomodoro todos">
+            {state.todos.map((todo) => (
+              <PomodoroTodoItem
+                editingTodoId={editingTodoId}
+                editingTodoTitle={editingTodoTitle}
+                isSelected={state.selectedTodoId === todo.id}
+                key={todo.id}
+                onCancelEdit={cancelEditingTodo}
+                onDelete={(id) => {
+                  if (editingTodoId === id) {
+                    cancelEditingTodo();
+                  }
+
+                  dispatch({ type: "deleteTodo", id });
+                }}
+                onEditTitleChange={setEditingTodoTitle}
+                onSelect={(id) => dispatch({ type: "selectTodo", id })}
+                onStartEdit={startEditingTodo}
+                onSubmitEdit={submitEditedTodo}
+                onToggleDone={(id) => dispatch({ type: "toggleTodo", id })}
+                todo={todo}
+              />
+            ))}
+          </ul>
+        </DndContext>
 
         {state.todos.length === 0 ? (
           <p className="pomodoro-empty">Add a todo to start a focus session.</p>
         ) : null}
       </section>
     </div>
+  );
+}
+
+function PomodoroTodoItem({
+  editingTodoId,
+  editingTodoTitle,
+  isSelected,
+  onCancelEdit,
+  onDelete,
+  onEditTitleChange,
+  onSelect,
+  onStartEdit,
+  onSubmitEdit,
+  onToggleDone,
+  todo,
+}: {
+  editingTodoId: string | null;
+  editingTodoTitle: string;
+  isSelected: boolean;
+  onCancelEdit: () => void;
+  onDelete: (id: string) => void;
+  onEditTitleChange: (title: string) => void;
+  onSelect: (id: string) => void;
+  onStartEdit: (todoId: string, title: string) => void;
+  onSubmitEdit: (event: FormEvent<HTMLFormElement>) => void;
+  onToggleDone: (id: string) => void;
+  todo: PomodoroTodo;
+}) {
+  const isEditing = editingTodoId === todo.id;
+  const {
+    attributes,
+    isDragging,
+    listeners,
+    setNodeRef: setDraggableNodeRef,
+    transform,
+  } = useDraggable({ id: todo.id, disabled: isEditing });
+  const { isOver, setNodeRef: setDroppableNodeRef } = useDroppable({
+    id: todo.id,
+  });
+
+  function setNodeRef(node: HTMLLIElement | null) {
+    setDraggableNodeRef(node);
+    setDroppableNodeRef(node);
+  }
+
+  return (
+    <li
+      className="pomodoro-todo-item"
+      data-dragging={isDragging}
+      data-over={isOver}
+      data-selected={isSelected}
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform) }}
+    >
+      <button
+        aria-label={`Reorder ${todo.title}`}
+        className="pomodoro-todo-drag-handle"
+        disabled={isEditing}
+        type="button"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical size={17} strokeWidth={2} />
+      </button>
+      {isEditing ? (
+        <form className="pomodoro-todo-edit-form" onSubmit={onSubmitEdit}>
+          <input
+            aria-label={`Edit ${todo.title}`}
+            onChange={(event) => onEditTitleChange(event.target.value)}
+            value={editingTodoTitle}
+          />
+          <div className="pomodoro-todo-actions">
+            <button
+              className="pomodoro-todo-done"
+              disabled={!editingTodoTitle.trim()}
+              type="submit"
+            >
+              Save
+            </button>
+            <button
+              className="pomodoro-todo-done"
+              onClick={onCancelEdit}
+              type="button"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <button
+            aria-pressed={isSelected}
+            className="pomodoro-todo-select"
+            disabled={todo.isDone}
+            onClick={() => onSelect(todo.id)}
+            type="button"
+          >
+            <span>{todo.title}</span>
+            <small>{todo.completedPomodoros} pomo</small>
+          </button>
+          <div className="pomodoro-todo-actions">
+            <button
+              className="pomodoro-todo-done"
+              onClick={() => onStartEdit(todo.id, todo.title)}
+              type="button"
+            >
+              Edit
+            </button>
+            <button
+              className="pomodoro-todo-done"
+              onClick={() => onToggleDone(todo.id)}
+              type="button"
+            >
+              {todo.isDone ? "Undo" : "Done"}
+            </button>
+            <button
+              className="pomodoro-todo-done"
+              onClick={() => onDelete(todo.id)}
+              type="button"
+            >
+              Delete
+            </button>
+          </div>
+        </>
+      )}
+    </li>
   );
 }

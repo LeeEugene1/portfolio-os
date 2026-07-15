@@ -48,6 +48,42 @@ describe("pomodoro logic", () => {
     expect(state.todos[0].completedPomodoros).toBe(1);
   });
 
+  it("edits a todo title", () => {
+    const state = applyInputs([
+      { type: "addTodo", id: "todo-1", title: "Draft task" },
+      { type: "editTodo", id: "todo-1", title: "Ship task" },
+    ]);
+
+    expect(state.todos[0].title).toBe("Ship task");
+  });
+
+  it("deletes a selected todo and stops focus", () => {
+    const state = applyInputs([
+      { type: "addTodo", id: "todo-1", title: "Remove task" },
+      { type: "start" },
+      { type: "deleteTodo", id: "todo-1" },
+    ]);
+
+    expect(state.todos).toHaveLength(0);
+    expect(state.selectedTodoId).toBeNull();
+    expect(state.status).toBe("idle");
+  });
+
+  it("reorders todos", () => {
+    const state = applyInputs([
+      { type: "addTodo", id: "todo-1", title: "Low priority" },
+      { type: "addTodo", id: "todo-2", title: "High priority" },
+      { type: "addTodo", id: "todo-3", title: "Middle priority" },
+      { type: "reorderTodo", activeId: "todo-2", overId: "todo-1" },
+    ]);
+
+    expect(state.todos.map((todo) => todo.id)).toEqual([
+      "todo-2",
+      "todo-1",
+      "todo-3",
+    ]);
+  });
+
   it("switches to long break after four focus sessions", () => {
     const inputs: PomodoroInput[] = [
       { type: "addTodo", id: "todo-1", title: "Deep work" },

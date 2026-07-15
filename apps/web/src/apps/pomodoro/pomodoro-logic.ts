@@ -21,6 +21,8 @@ export type PomodoroState = {
 export type PomodoroInput =
   | { type: "hydrate"; state: PomodoroState }
   | { type: "addTodo"; title: string; id?: string }
+  | { type: "editTodo"; id: string; title: string }
+  | { type: "reorderTodo"; activeId: string; overId: string }
   | { type: "selectTodo"; id: string }
   | { type: "toggleTodo"; id: string }
   | { type: "deleteTodo"; id: string }
@@ -108,6 +110,40 @@ export function reducePomodoroInput(
         selectedTodoId: input.id,
       };
     }
+    case "editTodo": {
+      const title = input.title.trim();
+
+      if (!title) {
+        return state;
+      }
+
+      return {
+        ...state,
+        todos: state.todos.map((todo) =>
+          todo.id === input.id ? { ...todo, title } : todo,
+        ),
+      };
+    }
+    case "reorderTodo": {
+      const activeIndex = state.todos.findIndex(
+        (todo) => todo.id === input.activeId,
+      );
+      const overIndex = state.todos.findIndex((todo) => todo.id === input.overId);
+
+      if (activeIndex === -1 || overIndex === -1 || activeIndex === overIndex) {
+        return state;
+      }
+
+      const todos = [...state.todos];
+      const [activeTodo] = todos.splice(activeIndex, 1);
+
+      todos.splice(overIndex, 0, activeTodo);
+
+      return {
+        ...state,
+        todos,
+      };
+    }
     case "toggleTodo": {
       const todos = state.todos.map((todo) =>
         todo.id === input.id ? { ...todo, isDone: !todo.isDone } : todo,
@@ -123,11 +159,13 @@ export function reducePomodoroInput(
       };
     }
     case "deleteTodo": {
+      const shouldClearSelection = state.selectedTodoId === input.id;
+
       return {
         ...state,
         todos: state.todos.filter((todo) => todo.id !== input.id),
-        selectedTodoId:
-          state.selectedTodoId === input.id ? null : state.selectedTodoId,
+        selectedTodoId: shouldClearSelection ? null : state.selectedTodoId,
+        status: shouldClearSelection ? "idle" : state.status,
       };
     }
     case "start": {
