@@ -25,6 +25,7 @@ describe("DesktopShell", () => {
       "Contact",
       "Calculator",
       "Pomodoro",
+      "Blog",
     ]) {
       expect(
         container.querySelector(`[aria-label="Open ${appName}"]`),
@@ -132,6 +133,29 @@ describe("DesktopShell", () => {
     expect(
       screen.getByRole("button", { name: "Dock Pomodoro: focus" }),
     ).toHaveAttribute("data-running", "true");
+  });
+
+  it("opens the Blog app inside a desktop window", () => {
+    render(<DesktopShell />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Blog" }));
+
+    const blogWindow = screen.getByRole("dialog", { name: "Blog" });
+
+    expect(blogWindow).toBeInTheDocument();
+    expect(within(blogWindow).getByLabelText("Blog browser")).toBeInTheDocument();
+    expect(within(blogWindow).getByTitle("Dubaiyu Tistory blog")).toHaveAttribute(
+      "src",
+      "https://dubaiyu.tistory.com/",
+    );
+    expect(screen.getByRole("button", { name: "Dock Blog: focus" })).toHaveAttribute(
+      "data-running",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Open Blog" })).toHaveAttribute(
+      "data-focused",
+      "true",
+    );
   });
 
   it("opens new desktop windows with a cascading creation offset", () => {

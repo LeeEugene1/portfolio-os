@@ -212,12 +212,14 @@ function useIsMobileViewport() {
 function DesktopIcon({
   app,
   isActive,
+  isFocused,
   isMobile,
   onOpen,
   position,
 }: {
   app: DesktopApp;
   isActive: boolean;
+  isFocused: boolean;
   isMobile: boolean;
   onOpen: (appId: AppId) => void;
   position: IconPosition;
@@ -231,6 +233,7 @@ function DesktopIcon({
       aria-label={`Open ${app.label}`}
       className="desktop-icon"
       data-dragging={isDragging}
+      data-focused={isFocused}
       data-running={isActive}
       onClick={() => onOpen(app.id)}
       ref={setNodeRef}
@@ -559,6 +562,7 @@ export function DesktopShell() {
               app={app}
               isMobile={isMobile}
               isActive={runningAppIds.has(app.id)}
+              isFocused={focusedAppId === app.id}
               key={app.id}
               onOpen={(appId) => {
                 if (suppressedClickAppId === appId) {

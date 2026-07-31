@@ -695,4 +695,18 @@ export function ContactApp() {
   );
 }
 
+export function BlogApp() {
+  return (
+    <section className="blog-app" aria-label="Blog browser">
+      <iframe
+        className="blog-frame"
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        src="https://dubaiyu.tistory.com/"
+        title="Dubaiyu Tistory blog"
+      />
+    </section>
+  );
+}
+
 export { CalculatorApp };

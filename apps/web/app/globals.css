@@ -72,7 +72,8 @@ a {
 }
 
 .desktop-icon:hover,
-.desktop-icon:focus-visible {
+.desktop-icon:focus-visible,
+.desktop-icon[data-focused="true"] {
   border-color: #202124;
   background: rgba(255, 255, 255, 0.72);
   outline: none;
@@ -395,6 +396,7 @@ a {
   left: 0;
   z-index: 200;
   height: 78px;
+  pointer-events: none;
 }
 
 .app-dock {
@@ -410,6 +412,7 @@ a {
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 5px 5px 0 rgba(32, 33, 36, 0.9);
   padding: 8px;
+  pointer-events: auto;
   transform: translateX(-50%);
   transition:
     opacity 160ms ease,
@@ -512,6 +515,11 @@ a {
 .desktop-window[data-app-id="contact"] .window-body {
   overflow: hidden;
   padding: 12px;
+}
+
+.desktop-window[data-app-id="blog"] .window-body {
+  overflow: hidden;
+  padding: 0;
 }
 
 .app-content {
@@ -1116,6 +1124,22 @@ button.app-link {
 .contact-link strong {
   overflow-wrap: anywhere;
   font-size: 16px;
+}
+
+.blog-app {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #ffffff;
+}
+
+.blog-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: #ffffff;
 }
 
 .terminal-portfolio {
