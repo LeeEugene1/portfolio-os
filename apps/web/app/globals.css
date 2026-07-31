@@ -2397,18 +2397,17 @@ button.app-link {
 
   .pomodoro-controls,
   .pomodoro-todo-form div,
-  .pomodoro-todo-edit-form,
-  .pomodoro-todo-item {
+  .pomodoro-todo-edit-form {
     grid-template-columns: 1fr;
   }
 
   .pomodoro-todo-edit-form {
-    grid-column: auto;
+    grid-column: 1 / -1;
   }
 
   .pomodoro-todo-menu {
-    grid-column: 1;
-    grid-row: auto;
+    grid-column: 2;
+    grid-row: 1;
   }
 }
 
