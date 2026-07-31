@@ -31,11 +31,13 @@ import {
 const modeOptions: PomodoroMode[] = ["focus", "shortBreak", "longBreak"];
 const defaultDocumentTitle = "Portfolio OS";
 const todoActionMenuWidth = 180;
+const todoActionMenuGap = 8;
 
 type TodoActionMenu = {
   todoId: string;
   top: number;
   left: number;
+  placement: "above" | "below";
 };
 
 type DropIndicator = {
@@ -184,6 +186,17 @@ export function PomodoroApp() {
 
   function toggleTodoActions(todoId: string, trigger: HTMLButtonElement) {
     const triggerRect = trigger.getBoundingClientRect();
+    const hasRoomBelow =
+      triggerRect.bottom + 180 <= window.innerHeight - todoActionMenuGap;
+    const placement = hasRoomBelow ? "below" : "above";
+    const left = Math.max(
+      todoActionMenuGap,
+      Math.min(
+        triggerRect.right - todoActionMenuWidth,
+        window.innerWidth - todoActionMenuWidth - todoActionMenuGap,
+      ),
+    );
+    const top = placement === "below" ? triggerRect.bottom : triggerRect.top;
 
     actionTriggerRef.current = trigger;
     setOpenActionsMenu((currentMenu) => {
@@ -193,8 +206,9 @@ export function PomodoroApp() {
 
       return {
         todoId,
-        top: triggerRect.top,
-        left: triggerRect.right + 8,
+        top,
+        left,
+        placement,
       };
     });
   }
@@ -489,6 +503,10 @@ function PomodoroTodoItem({
                   style={{
                     left: actionMenuPosition.left,
                     top: actionMenuPosition.top,
+                    transform:
+                      actionMenuPosition.placement === "above"
+                        ? "translateY(-100%)"
+                        : undefined,
                     width: todoActionMenuWidth,
                   }}
                 >
