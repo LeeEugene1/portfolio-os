@@ -27,10 +27,16 @@ describe("PomodoroApp", () => {
 
     expect(within(list).getByText("Implement pomodoro")).toBeInTheDocument();
     expect(within(list).getByText("0 pomo")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Reorder Implement pomodoro" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Open actions for Implement pomodoro" }),
+    ).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("button", { name: "Start" })).not.toBeDisabled();
   });
 
-  it("edits and deletes todos", () => {
+  it("shows todo actions from the more button before editing and deleting", () => {
     render(<PomodoroApp />);
 
     fireEvent.change(screen.getByLabelText("Todo"), {
@@ -38,16 +44,36 @@ describe("PomodoroApp", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    fireEvent.change(screen.getByLabelText("Edit Draft task"), {
+    expect(
+      screen.queryByRole("button", { name: "Edit Draft task" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open actions for Draft task" }),
+    );
+    expect(screen.getByRole("button", { name: "Edit Draft task" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit Draft task" }));
+    const editInput = screen.getByLabelText("Edit Draft task");
+
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
+
+    fireEvent.change(editInput, {
       target: { value: "Updated task" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.blur(editInput);
 
     expect(screen.getAllByText("Updated task")).toHaveLength(2);
     expect(screen.queryByText("Draft task")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Delete Updated task" }),
+    ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open actions for Updated task" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete Updated task" }));
 
     expect(screen.queryByText("Updated task")).not.toBeInTheDocument();
     expect(screen.getByText("Add a todo to start a focus session.")).toBeInTheDocument();
@@ -69,7 +95,12 @@ describe("PomodoroApp", () => {
     expect(screen.getByText("0/2")).toBeInTheDocument();
 
     fireEvent.click(
-      within(secondTaskItem as HTMLElement).getByRole("button", { name: "Done" }),
+      within(secondTaskItem as HTMLElement).getByRole("button", {
+        name: "Open actions for Second task",
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Done Second task" }),
     );
 
     expect(screen.getByText("1/2")).toBeInTheDocument();
