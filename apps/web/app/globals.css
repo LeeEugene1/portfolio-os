@@ -2016,6 +2016,7 @@ button.app-link {
   align-content: start;
   gap: 14px;
   min-width: 0;
+  overflow: visible;
   border: 1px solid #d8cfc1;
   border-radius: 8px;
   background: #fffaf2;
@@ -2091,6 +2092,7 @@ button.app-link {
 .pomodoro-secondary,
 .pomodoro-todo-form button,
 .pomodoro-todo-edit-form button,
+.pomodoro-todo-more,
 .pomodoro-todo-done {
   min-height: 38px;
   border: 1px solid transparent;
@@ -2198,15 +2200,15 @@ button.app-link {
 .pomodoro-todo-list {
   display: grid;
   gap: 8px;
-  max-height: 280px;
   margin: 0;
-  overflow: auto;
+  overflow: visible;
   padding: 0;
 }
 
 .pomodoro-todo-item {
+  position: relative;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) minmax(120px, auto);
+  grid-template-columns: minmax(0, 1fr) 74px;
   gap: 8px;
   align-items: stretch;
   list-style: none;
@@ -2217,50 +2219,89 @@ button.app-link {
 
 .pomodoro-todo-edit-form {
   display: grid;
-  grid-column: 2 / -1;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
 .pomodoro-todo-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: flex-end;
-}
-
-.pomodoro-todo-drag-handle {
+  position: fixed;
+  z-index: 1000;
   display: grid;
-  min-width: 0;
-  min-height: 48px;
-  place-items: center;
+  gap: 6px;
   border: 1px solid #d1c7b9;
   border-radius: 6px;
+  background: #fffaf2;
+  box-shadow:
+    4px 4px 0 rgba(32, 33, 36, 0.24),
+    0 14px 28px rgba(32, 33, 36, 0.14);
+  padding: 6px;
+}
+
+.pomodoro-todo-menu {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1;
+  align-items: stretch;
+}
+
+.pomodoro-todo-more {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  place-items: center;
+  border-color: #d1c7b9;
   background: #ffffff;
-  color: #786a59;
-  cursor: grab;
+  color: #44392c;
   padding: 0;
-  touch-action: none;
-}
-
-.pomodoro-todo-drag-handle:active {
-  cursor: grabbing;
-}
-
-.pomodoro-todo-drag-handle:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
 }
 
 .pomodoro-todo-item[data-dragging="true"] {
   opacity: 0.62;
 }
 
-.pomodoro-todo-item[data-over="true"] .pomodoro-todo-select,
-.pomodoro-todo-item[data-over="true"] .pomodoro-todo-edit-form,
-.pomodoro-todo-item[data-over="true"] .pomodoro-todo-drag-handle {
-  outline: 2px solid #1f7a6f;
-  outline-offset: 2px;
+.pomodoro-todo-item[data-dragging="true"] .pomodoro-todo-select {
+  border-color: #202124;
+  box-shadow: 4px 4px 0 rgba(32, 33, 36, 0.28);
+}
+
+.pomodoro-todo-item[data-drop-position]::before {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 3px;
+  border-radius: 999px;
+  background: #1f7a6f;
+  content: "";
+}
+
+.pomodoro-todo-item[data-drop-position]::after {
+  position: absolute;
+  left: 12px;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #1f7a6f;
+  content: "";
+}
+
+.pomodoro-todo-item[data-drop-position="before"]::before {
+  top: -6px;
+}
+
+.pomodoro-todo-item[data-drop-position="before"]::after {
+  top: -9px;
+}
+
+.pomodoro-todo-item[data-drop-position="after"]::before {
+  bottom: -6px;
+}
+
+.pomodoro-todo-item[data-drop-position="after"]::after {
+  bottom: -9px;
 }
 
 .pomodoro-todo-select {
@@ -2273,14 +2314,18 @@ button.app-link {
   border-radius: 6px;
   background: #ffffff;
   color: #292724;
-  cursor: pointer;
+  cursor: grab;
   font: inherit;
   padding: 8px 10px;
   text-align: left;
+  touch-action: none;
 }
 
-.pomodoro-todo-select:disabled {
-  cursor: not-allowed;
+.pomodoro-todo-select:active {
+  cursor: grabbing;
+}
+
+.pomodoro-todo-select[aria-disabled="true"] {
   opacity: 0.58;
 }
 
@@ -2311,7 +2356,7 @@ button.app-link {
 .pomodoro-mode-tab:hover,
 .pomodoro-todo-form button:hover,
 .pomodoro-todo-edit-form button:hover:not(:disabled),
-.pomodoro-todo-drag-handle:hover:not(:disabled),
+.pomodoro-todo-more:hover,
 .pomodoro-todo-select:hover:not(:disabled),
 .pomodoro-todo-done:hover:not(:disabled) {
   filter: brightness(0.96);
@@ -2320,6 +2365,15 @@ button.app-link {
 .pomodoro-todo-done:disabled {
   cursor: not-allowed;
   opacity: 0.45;
+}
+
+.pomodoro-todo-done {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 0 10px;
 }
 
 @media (max-width: 720px) {
@@ -2352,16 +2406,9 @@ button.app-link {
     grid-column: auto;
   }
 
-  .pomodoro-todo-actions {
-    justify-content: stretch;
-  }
-
-  .pomodoro-todo-actions button {
-    flex: 1 1 0;
-  }
-
-  .pomodoro-todo-list {
-    max-height: none;
+  .pomodoro-todo-menu {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 
