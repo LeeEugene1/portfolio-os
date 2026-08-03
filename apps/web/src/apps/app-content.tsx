@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ExternalLink } from "lucide-react";
 import { type MouseEvent, useEffect, useState } from "react";
 import { CalculatorApp } from "./calculator/calculator-app";
 import { PomodoroApp } from "./pomodoro/pomodoro-app";
@@ -53,6 +54,19 @@ type ResumeExperience = {
   company: string;
   period: string;
   roles: ResumeRole[];
+};
+
+export type AppContentProps = {
+  isMaximized?: boolean;
+  sourceTitle?: string;
+  sourceUrl?: string;
+};
+
+type GeekNewsItem = {
+  id: string;
+  title: string;
+  url: string;
+  publishedAt: string | null;
 };
 
 const resumePdfPath = "/resume-eugene-lee-frontend.pdf";
@@ -705,6 +719,121 @@ export function BlogApp() {
         src="https://dubaiyu.tistory.com/"
         title="Dubaiyu Tistory blog"
       />
+    </section>
+  );
+}
+
+export function GeekNewsApp({
+  isMaximized = false,
+  sourceTitle = "GeekNews",
+  sourceUrl,
+}: AppContentProps) {
+  const [items, setItems] = useState<GeekNewsItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const selectedUrl = sourceUrl;
+  const shouldHoldLinksForExpand = isMobile && !isMaximized;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 720px)");
+    const syncViewport = () => setIsMobile(mediaQuery.matches);
+
+    syncViewport();
+    mediaQuery.addEventListener("change", syncViewport);
+
+    return () => mediaQuery.removeEventListener("change", syncViewport);
+  }, []);
+
+  useEffect(() => {
+    if (selectedUrl) {
+      setIsLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function loadFeed() {
+      try {
+        const response = await fetch("/api/geeknews", {
+          signal: controller.signal,
+        });
+        const data = (await response.json()) as { items?: GeekNewsItem[] };
+
+        if (!controller.signal.aborted) {
+          setItems(data.items ?? []);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setItems([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadFeed();
+
+    return () => controller.abort();
+  }, [selectedUrl]);
+
+  return (
+    <section className="geeknews-app" aria-label="GeekNews browser">
+      <header className="geeknews-browser-bar">
+        <p>{sourceTitle}</p>
+        <a
+          aria-label="Open GeekNews page in new tab"
+          href={selectedUrl ?? "https://news.hada.io/"}
+          rel="noreferrer"
+          target="_blank"
+          title="Open in new tab"
+        >
+          <ExternalLink size={17} strokeWidth={2} />
+        </a>
+      </header>
+      {selectedUrl ? (
+        <div className="geeknews-blocked-state">
+          <p>GeekNews 보안 정책상 OS 창 안에 직접 표시할 수 없습니다.</p>
+          <h2>{sourceTitle}</h2>
+          <a href={selectedUrl} rel="noreferrer" target="_blank">
+            새 탭에서 열기
+          </a>
+        </div>
+      ) : (
+        <div className="geeknews-window-feed">
+          {items.map((item) => (
+            <a
+              data-held={shouldHoldLinksForExpand}
+              href={item.url}
+              key={item.id}
+              onClick={(event) => {
+                if (shouldHoldLinksForExpand) {
+                  event.preventDefault();
+                }
+              }}
+              rel="noreferrer"
+              target="_blank"
+            >
+              <span>{item.title}</span>
+              {item.publishedAt ? (
+                <time dateTime={item.publishedAt}>
+                  {new Intl.DateTimeFormat("ko-KR", {
+                    month: "short",
+                    day: "numeric",
+                  }).format(new Date(item.publishedAt))}
+                </time>
+              ) : null}
+            </a>
+          ))}
+          {isLoading && items.length === 0 ? (
+            <p className="geeknews-window-status">불러오는 중</p>
+          ) : null}
+          {!isLoading && items.length === 0 ? (
+            <p className="geeknews-window-status">소식을 불러오지 못했습니다</p>
+          ) : null}
+        </div>
+      )}
     </section>
   );
 }

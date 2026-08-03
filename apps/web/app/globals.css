@@ -424,6 +424,10 @@ a {
   transform: translate(-50%, calc(100% + 10px));
 }
 
+.desktop-shell:has(.desktop-window[data-maximized="true"]) .geeknews-popup {
+  display: none;
+}
+
 .desktop-shell:has(.desktop-window[data-maximized="true"]) .window-layer {
   inset: 0;
 }
@@ -517,7 +521,8 @@ a {
   padding: 12px;
 }
 
-.desktop-window[data-app-id="blog"] .window-body {
+.desktop-window[data-app-id="blog"] .window-body,
+.desktop-window[data-app-id="geeknews"] .window-body {
   overflow: hidden;
   padding: 0;
 }
@@ -1142,6 +1147,286 @@ button.app-link {
   background: #ffffff;
 }
 
+.geeknews-popup {
+  position: fixed;
+  right: 18px;
+  bottom: 94px;
+  z-index: 35;
+  display: grid;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(420px, calc(100vh - 128px));
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid rgba(32, 33, 36, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 18px 42px rgba(32, 33, 36, 0.22);
+  backdrop-filter: blur(14px);
+}
+
+.geeknews-popup:hover,
+.geeknews-popup:focus-within {
+  z-index: 260;
+}
+
+.geeknews-popup header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(32, 33, 36, 0.1);
+  background: #ffffff;
+  color: #202124;
+  padding: 12px 12px 10px;
+}
+
+.geeknews-popup header p,
+.geeknews-popup header strong,
+.geeknews-popup-status {
+  margin: 0;
+}
+
+.geeknews-popup header p {
+  color: #6a7074;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.geeknews-popup header strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.geeknews-popup header button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(32, 33, 36, 0.12);
+  border-radius: 999px;
+  background: #f4f5f5;
+  color: #4a4f52;
+  cursor: pointer;
+  padding: 0;
+}
+
+.geeknews-popup header button:hover,
+.geeknews-popup header button:focus-visible {
+  background: #202124;
+  color: #ffffff;
+  outline: none;
+}
+
+.geeknews-popup-list {
+  display: grid;
+  gap: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+}
+
+.geeknews-popup-list a {
+  display: grid;
+  gap: 5px;
+  border: 0;
+  border-bottom: 1px solid rgba(32, 33, 36, 0.08);
+  background: transparent;
+  color: #202124;
+  cursor: pointer;
+  font: inherit;
+  padding: 12px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.geeknews-popup-list a:last-child {
+  border-bottom: 0;
+}
+
+.geeknews-popup-list a:hover,
+.geeknews-popup-list a:focus-visible {
+  background: #f4f5f5;
+  outline: none;
+}
+
+.geeknews-popup-list a span {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.38;
+}
+
+.geeknews-popup-list a time,
+.geeknews-popup-status {
+  color: #6a7074;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.geeknews-popup-status {
+  padding: 12px 4px;
+}
+
+.geeknews-app {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #ffffff;
+}
+
+.geeknews-browser-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #d8d1c6;
+  background: #fffaf2;
+  padding: 8px 10px;
+}
+
+.geeknews-browser-bar p {
+  min-width: 0;
+  overflow: hidden;
+  color: #202124;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.geeknews-browser-bar a {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #202124;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #202124;
+}
+
+.geeknews-browser-bar a:hover,
+.geeknews-browser-bar a:focus-visible {
+  background: #ffca3a;
+  outline: none;
+}
+
+.geeknews-blocked-state {
+  display: grid;
+  min-height: 0;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+  overflow: auto;
+  background: #ffffff;
+  padding: 28px;
+}
+
+.geeknews-blocked-state p,
+.geeknews-blocked-state h2 {
+  margin: 0;
+}
+
+.geeknews-blocked-state p {
+  color: #6a6359;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.geeknews-blocked-state h2 {
+  color: #202124;
+  font-size: 26px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.geeknews-blocked-state a {
+  border: 1px solid #202124;
+  border-radius: 6px;
+  background: #ffca3a;
+  box-shadow: 3px 3px 0 #202124;
+  color: #202124;
+  font-weight: 800;
+  padding: 10px 12px;
+  text-decoration: none;
+}
+
+.geeknews-blocked-state a:hover,
+.geeknews-blocked-state a:focus-visible {
+  background: #ffffff;
+  outline: none;
+}
+
+.geeknews-window-feed {
+  display: grid;
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+  background: #f4f5f5;
+  padding: 14px;
+}
+
+.geeknews-window-feed a {
+  display: grid;
+  gap: 8px;
+  border-bottom: 1px solid rgba(32, 33, 36, 0.08);
+  background: #ffffff;
+  color: #202124;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+.geeknews-window-feed a:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+.geeknews-window-feed a:last-of-type {
+  border-bottom: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.geeknews-window-feed a:hover,
+.geeknews-window-feed a:focus-visible {
+  background: #fffaf2;
+  outline: none;
+}
+
+.geeknews-window-feed a[data-held="true"] {
+  cursor: default;
+}
+
+.geeknews-window-feed span {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.geeknews-window-feed time,
+.geeknews-window-status {
+  color: #6a7074;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.geeknews-window-status {
+  margin: 0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 16px;
+}
+
 .terminal-portfolio {
   display: grid;
   min-width: 0;
@@ -1727,6 +2012,18 @@ button.app-link {
     overflow: auto;
   }
 
+  .desktop-window[data-app-id="geeknews"]:not([data-maximized="true"])
+    .window-body,
+  .desktop-window[data-app-id="geeknews"][data-maximized="true"] .window-body {
+    overflow: auto;
+    padding: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .desktop-window[data-app-id="geeknews"] .geeknews-app {
+    min-height: 100%;
+  }
+
   .window-layer[data-has-maximized="true"] {
     min-height: 100svh;
     padding-top: 0;
@@ -1753,6 +2050,10 @@ button.app-link {
   }
 
   .dock-zone {
+    display: none;
+  }
+
+  .geeknews-popup {
     display: none;
   }
 

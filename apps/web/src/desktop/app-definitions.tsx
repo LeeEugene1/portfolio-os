@@ -4,6 +4,7 @@ import {
   FileText,
   Mail,
   Rss,
+  Newspaper,
   ShoppingBag,
   Timer,
   type LucideIcon,
@@ -12,10 +13,12 @@ import {
   BlogApp,
   CalculatorApp,
   ContactApp,
+  GeekNewsApp,
   PomodoroApp,
   PortfolioApp,
   ResumeApp,
   StoreApp,
+  type AppContentProps,
 } from "@/apps/app-content";
 
 export type AppId =
@@ -25,7 +28,8 @@ export type AppId =
   | "contact"
   | "calculator"
   | "pomodoro"
-  | "blog";
+  | "blog"
+  | "geeknews";
 
 export type DesktopApp = {
   id: AppId;
@@ -40,7 +44,7 @@ export type DesktopApp = {
     x: number;
     y: number;
   };
-  content: React.ComponentType;
+  content: React.ComponentType<AppContentProps>;
 };
 
 export const desktopApps: DesktopApp[] = [
@@ -106,6 +110,15 @@ export const desktopApps: DesktopApp[] = [
     defaultSize: { width: 760, height: 620 },
     defaultPosition: { x: 410, y: 74 },
     content: BlogApp,
+  },
+  {
+    id: "geeknews",
+    label: "GeekNews",
+    title: "GeekNews",
+    icon: Newspaper,
+    defaultSize: { width: 760, height: 560 },
+    defaultPosition: { x: 440, y: 86 },
+    content: GeekNewsApp,
   },
 ];
 
