@@ -6,7 +6,7 @@
 
 portfolio-os는 운영체제(OS) UI 컨셉으로 만든 인터랙티브 포트폴리오입니다.
 
-일반적인 이력서 페이지처럼 위에서 아래로 읽는 방식이 아니라, 데스크톱의 앱, 창, 터미널을 열듯이 탐색합니다. 사용자는 Portfolio, Resume, Store, Contact, Calculator 앱을 직접 실행하면서 개발자의 경험과 구현 역량을 확인할 수 있습니다.
+일반적인 이력서 페이지처럼 위에서 아래로 읽는 방식이 아니라, 데스크톱의 앱, 창, 터미널을 열듯이 탐색합니다. 사용자는 Portfolio, Resume, Store, Contact, Calculator, Pomodoro, GeekNews 앱을 직접 실행하면서 개발자의 경험과 구현 역량을 확인할 수 있습니다.
 
 웹앱이 제품의 본체이고, Flutter 앱은 배포된 웹앱을 WebView로 감싸 Android APK 형태로 제공합니다.
 
@@ -43,6 +43,9 @@ portfolio-os는 운영체제(OS) UI 컨셉으로 만든 인터랙티브 포트�
 
 - Contact 앱은 이메일, 전화, GitHub, Blog 링크를 제공합니다.
 - Calculator 앱은 기본 사칙연산을 수행하는 미니 앱입니다.
+- Pomodoro 앱은 집중 타이머와 우선순위 기반 todo 관리를 제공합니다.
+- GeekNews 앱은 데스크톱 우측 하단 팝업으로 최신 개발/기술 소식 제목을 보여주고, 항목 클릭 시 OS 창 안에서 상세 진입 화면을 엽니다.
+- GeekNews는 `news.hada.io`의 외부 iframe 차단 정책을 존중해 직접 iframe 표시가 거부되는 경우 새 탭 열기 fallback을 제공합니다.
 - 각 앱은 OS 창 시스템 안에서 독립 앱처럼 실행됩니다.
 
 ## 기술 스택 및 아키텍처
@@ -101,7 +104,7 @@ Flutter App
       -> Next.js / React Web App
         -> OS desktop shell
         -> Window system
-        -> Portfolio / Store / Resume / Contact / Calculator
+        -> Portfolio / Store / Resume / Contact / Calculator / Pomodoro / GeekNews
 ```
 
 Flutter 앱은 제품 UI를 다시 만들지 않고 웹앱을 로드하는 셸 역할만 담당합니다. 실제 포트폴리오 기능, 반응형 UI, 장바구니, 계산기, 이력서 화면은 `apps/web` 안에서 구현합니다.

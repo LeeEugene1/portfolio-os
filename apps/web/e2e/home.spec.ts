@@ -1,5 +1,29 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/geeknews", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      json: {
+        items: [
+          {
+            id: "geeknews-e2e-1",
+            publishedAt: "2026-08-03T00:00:00+09:00",
+            title: "Playwright UI mode updates",
+            url: "https://news.hada.io/topic?id=100",
+          },
+          {
+            id: "geeknews-e2e-2",
+            publishedAt: "2026-08-02T00:00:00+09:00",
+            title: "Frontend performance notes",
+            url: "https://news.hada.io/topic?id=101",
+          },
+        ],
+      },
+    });
+  });
+});
+
 test("renders the portfolio OS home screen", async ({ page }) => {
   await page.goto("/");
 
@@ -11,6 +35,10 @@ test("renders the portfolio OS home screen", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Open Store" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Pomodoro" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Blog" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open GeekNews" })).toBeVisible();
+  await expect(
+    page.getByRole("complementary", { name: "GeekNews updates" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Running applications" }),
   ).toBeVisible();
@@ -30,6 +58,21 @@ test("opens Blog inside the desktop window system", async ({ page }) => {
   await expect(blogWindow.locator('iframe[title="Dubaiyu Tistory blog"]')).toHaveAttribute(
     "src",
     "https://dubaiyu.tistory.com/",
+  );
+});
+
+test("links GeekNews popup items directly to their source pages", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("link", {
+      name: "Open GeekNews item: Playwright UI mode updates",
+    }),
+  ).toHaveAttribute(
+    "href",
+    "https://news.hada.io/topic?id=100",
   );
 });
 

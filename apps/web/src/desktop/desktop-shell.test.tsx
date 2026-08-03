@@ -1,8 +1,37 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DesktopShell } from "./desktop-shell";
 
 describe("DesktopShell", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        json: async () => ({
+          items: [
+            {
+              id: "geeknews-1",
+              publishedAt: "2026-08-03T00:00:00+09:00",
+              title: "TypeScript 6 preview",
+              url: "https://news.hada.io/topic?id=1",
+            },
+            {
+              id: "geeknews-2",
+              publishedAt: "2026-08-02T00:00:00+09:00",
+              title: "React compiler notes",
+              url: "https://news.hada.io/topic?id=2",
+            },
+          ],
+        }),
+        ok: true,
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders app icons and opens the Portfolio window by default", () => {
     const { container } = render(<DesktopShell />);
 
@@ -26,6 +55,7 @@ describe("DesktopShell", () => {
       "Calculator",
       "Pomodoro",
       "Blog",
+      "GeekNews",
     ]) {
       expect(
         container.querySelector(`[aria-label="Open ${appName}"]`),
@@ -156,6 +186,26 @@ describe("DesktopShell", () => {
       "data-focused",
       "true",
     );
+  });
+
+  it("links GeekNews popup items directly to their source pages", async () => {
+    render(<DesktopShell />);
+
+    expect(
+      screen.getByRole("complementary", { name: "GeekNews updates" }),
+    ).toBeInTheDocument();
+
+    expect(
+      await screen.findByRole("link", {
+        name: "Open GeekNews item: TypeScript 6 preview",
+      }),
+    ).toHaveAttribute(
+      "href",
+      "https://news.hada.io/topic?id=1",
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "GeekNews" }),
+    ).not.toBeInTheDocument();
   });
 
   it("opens new desktop windows with a cascading creation offset", () => {

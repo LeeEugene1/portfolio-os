@@ -37,6 +37,15 @@ type WindowState = {
   openOrder: number;
   isMaximized: boolean;
   isMinimized: boolean;
+  sourceTitle?: string;
+  sourceUrl?: string;
+};
+
+type GeekNewsItem = {
+  id: string;
+  title: string;
+  url: string;
+  publishedAt: string | null;
 };
 
 type ResizeDirection = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
@@ -73,6 +82,7 @@ function createWindowState(
   appId: AppId,
   zIndex: number,
   openOrder: number,
+  source?: Pick<WindowState, "sourceTitle" | "sourceUrl">,
 ): WindowState {
   const app = appsById.get(appId);
   const openOffset = openOrder * 10;
@@ -87,6 +97,7 @@ function createWindowState(
     openOrder,
     isMaximized: false,
     isMinimized: false,
+    ...source,
   };
 }
 
@@ -267,10 +278,78 @@ function IconGhost({ app }: { app: DesktopApp }) {
   );
 }
 
+function formatFeedDate(value: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("ko-KR", {
+    month: "short",
+    day: "numeric",
+  }).format(date);
+}
+
+function GeekNewsPopup({
+  isLoading,
+  items,
+  onClose,
+}: {
+  isLoading: boolean;
+  items: GeekNewsItem[];
+  onClose: () => void;
+}) {
+  return (
+    <aside className="geeknews-popup" aria-label="GeekNews updates">
+      <header>
+        <div>
+          <p>GeekNews</p>
+          <strong>새 소식</strong>
+        </div>
+        <button aria-label="Close GeekNews updates" onClick={onClose} type="button">
+          <X size={16} strokeWidth={2} />
+        </button>
+      </header>
+      <div className="geeknews-popup-list">
+        {items.map((item) => (
+          <a
+            aria-label={`Open GeekNews item: ${item.title}`}
+            href={item.url}
+            key={item.id}
+            rel="noreferrer"
+            target="_blank"
+          >
+            <span>{item.title}</span>
+            {formatFeedDate(item.publishedAt) ? (
+              <time dateTime={item.publishedAt ?? undefined}>
+                {formatFeedDate(item.publishedAt)}
+              </time>
+            ) : null}
+          </a>
+        ))}
+        {isLoading && items.length === 0 ? (
+          <p className="geeknews-popup-status">불러오는 중</p>
+        ) : null}
+        {!isLoading && items.length === 0 ? (
+          <p className="geeknews-popup-status">소식을 불러오지 못했습니다</p>
+        ) : null}
+      </div>
+    </aside>
+  );
+}
+
 export function DesktopShell() {
   const [windows, setWindows] = useState<WindowState[]>(initialWindows);
   const [iconPositions, setIconPositions] =
     useState<Record<AppId, IconPosition>>(initialIconPositions);
+  const [geekNewsItems, setGeekNewsItems] = useState<GeekNewsItem[]>([]);
+  const [isGeekNewsLoading, setIsGeekNewsLoading] = useState(true);
+  const [isGeekNewsPopupOpen, setIsGeekNewsPopupOpen] = useState(true);
   const [nextZIndex, setNextZIndex] = useState(2);
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [activeIconId, setActiveIconId] = useState<AppId | null>(null);
@@ -288,6 +367,38 @@ export function DesktopShell() {
       },
     }),
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadGeekNews() {
+      try {
+        const response = await fetch("/api/geeknews", {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("GeekNews feed request failed.");
+        }
+
+        const data = (await response.json()) as { items?: GeekNewsItem[] };
+
+        setGeekNewsItems(data.items ?? []);
+      } catch {
+        if (!controller.signal.aborted) {
+          setGeekNewsItems([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsGeekNewsLoading(false);
+        }
+      }
+    }
+
+    loadGeekNews();
+
+    return () => controller.abort();
+  }, []);
 
   const visibleWindows = useMemo(
     () => windows.filter((windowState) => !windowState.isMinimized),
@@ -356,7 +467,14 @@ export function DesktopShell() {
     setNextZIndex((current) => current + 1);
   }
 
-  function openApp(appId: AppId, options?: { expandOnMobile?: boolean }) {
+  function openApp(
+    appId: AppId,
+    options?: {
+      expandOnMobile?: boolean;
+      sourceTitle?: string;
+      sourceUrl?: string;
+    },
+  ) {
     const shouldExpand = Boolean(options?.expandOnMobile && isMobileViewport());
 
     setWindows((currentWindows) => {
@@ -368,6 +486,8 @@ export function DesktopShell() {
                 zIndex: nextZIndex,
                 isMaximized: shouldExpand ? true : windowState.isMaximized,
                 isMinimized: false,
+                sourceTitle: options?.sourceTitle ?? windowState.sourceTitle,
+                sourceUrl: options?.sourceUrl ?? windowState.sourceUrl,
               }
             : shouldExpand
               ? { ...windowState, isMaximized: false }
@@ -375,7 +495,10 @@ export function DesktopShell() {
         );
       }
 
-      const nextWindow = createWindowState(appId, nextZIndex, nextOpenOrder);
+      const nextWindow = createWindowState(appId, nextZIndex, nextOpenOrder, {
+        sourceTitle: options?.sourceTitle,
+        sourceUrl: options?.sourceUrl,
+      });
 
       return [
         ...currentWindows.map((windowState) =>
@@ -637,7 +760,7 @@ export function DesktopShell() {
                 left: windowState.isMaximized ? undefined : windowState.x,
                 top: windowState.isMaximized ? undefined : windowState.y,
                 width: windowState.isMaximized ? undefined : windowState.width,
-                zIndex: windowState.zIndex,
+                zIndex: isFocused ? windowState.zIndex + 100 : windowState.zIndex,
                 "--stack-index": stackIndex,
                 "--stack-offset": `${stackIndex * 10}px`,
                 "--stack-lift": `${stackIndex * -18}px`,
@@ -705,7 +828,11 @@ export function DesktopShell() {
                 </div>
               </header>
               <div className="window-body">
-                <Content />
+                <Content
+                  isMaximized={windowState.isMaximized}
+                  sourceTitle={windowState.sourceTitle}
+                  sourceUrl={windowState.sourceUrl}
+                />
               </div>
               {resizeDirections.map((direction) => (
                 <button
@@ -727,6 +854,14 @@ export function DesktopShell() {
           );
         })}
       </section>
+
+      {isGeekNewsPopupOpen ? (
+        <GeekNewsPopup
+          isLoading={isGeekNewsLoading}
+          items={geekNewsItems}
+          onClose={() => setIsGeekNewsPopupOpen(false)}
+        />
+      ) : null}
 
       <div className="dock-zone">
         <nav className="app-dock" aria-label="Running applications">
