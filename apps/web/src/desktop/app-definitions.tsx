@@ -3,11 +3,13 @@ import {
   Calculator,
   FileText,
   Mail,
+  Rss,
   ShoppingBag,
   Timer,
   type LucideIcon,
 } from "lucide-react";
 import {
+  BlogApp,
   CalculatorApp,
   ContactApp,
   PomodoroApp,
@@ -22,7 +24,8 @@ export type AppId =
   | "resume"
   | "contact"
   | "calculator"
-  | "pomodoro";
+  | "pomodoro"
+  | "blog";
 
 export type DesktopApp = {
   id: AppId;
@@ -94,6 +97,15 @@ export const desktopApps: DesktopApp[] = [
     defaultSize: { width: 640, height: 500 },
     defaultPosition: { x: 700, y: 132 },
     content: PomodoroApp,
+  },
+  {
+    id: "blog",
+    label: "Blog",
+    title: "Blog",
+    icon: Rss,
+    defaultSize: { width: 760, height: 620 },
+    defaultPosition: { x: 410, y: 74 },
+    content: BlogApp,
   },
 ];
 

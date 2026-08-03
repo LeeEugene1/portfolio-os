@@ -10,12 +10,27 @@ test("renders the portfolio OS home screen", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Portfolio" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Store" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Pomodoro" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open Blog" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Running applications" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Dock Portfolio: focus" }),
   ).toBeVisible();
+});
+
+test("opens Blog inside the desktop window system", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Open Blog" }).click();
+
+  const blogWindow = page.getByRole("dialog", { name: "Blog" });
+
+  await expect(blogWindow).toBeVisible();
+  await expect(blogWindow.locator('iframe[title="Dubaiyu Tistory blog"]')).toHaveAttribute(
+    "src",
+    "https://dubaiyu.tistory.com/",
+  );
 });
 
 test("opens Pomodoro and starts a selected todo", async ({ page }) => {
