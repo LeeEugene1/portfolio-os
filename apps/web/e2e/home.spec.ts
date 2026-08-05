@@ -33,6 +33,7 @@ test("renders the portfolio OS home screen", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Portfolio" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Store" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open Calculator" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Open Pomodoro" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Blog" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open GeekNews" })).toBeVisible();

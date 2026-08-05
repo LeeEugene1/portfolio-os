@@ -114,8 +114,9 @@ function clampValue(value: number, min: number, max: number) {
 
 const initialWindows: WindowState[] = [createWindowState("portfolio", 1, 0)];
 const iconOrigin = 24;
-const iconStep = 102;
+const iconStep = 92;
 const iconSize = 88;
+const iconViewportPadding = 16;
 const minimumWindowWidth = 280;
 const minimumWindowHeight = 220;
 const resizeDirections: ResizeDirection[] = [
@@ -128,12 +129,27 @@ const resizeDirections: ResizeDirection[] = [
   "se",
   "sw",
 ];
-const initialIconPositions = Object.fromEntries(
-  desktopApps.map((app, index) => [
-    app.id,
-    { x: iconOrigin, y: iconOrigin + index * iconStep },
-  ]),
-) as Record<AppId, IconPosition>;
+function getDefaultIconPositions() {
+  const availableHeight =
+    typeof window === "undefined"
+      ? Number.POSITIVE_INFINITY
+      : window.innerHeight - iconOrigin - iconViewportPadding - iconSize;
+  const step =
+    desktopApps.length > 1
+      ? clampValue(
+          Math.floor(availableHeight / (desktopApps.length - 1)),
+          74,
+          iconStep,
+        )
+      : 0;
+
+  return Object.fromEntries(
+    desktopApps.map((app, index) => [
+      app.id,
+      { x: iconOrigin, y: iconOrigin + index * step },
+    ]),
+  ) as Record<AppId, IconPosition>;
+}
 
 function resizeWindowState(
   dragState: Extract<DragState, { kind: "resize" }>,
@@ -196,7 +212,10 @@ function resizeWindowState(
 function clampIconPosition(x: number, y: number) {
   return {
     x: Math.max(0, Math.min(x, window.innerWidth - iconSize)),
-    y: Math.max(0, Math.min(y, window.innerHeight - iconSize)),
+    y: Math.max(
+      0,
+      Math.min(y, window.innerHeight - iconSize - iconViewportPadding),
+    ),
   };
 }
 
@@ -346,7 +365,7 @@ function GeekNewsPopup({
 export function DesktopShell() {
   const [windows, setWindows] = useState<WindowState[]>(initialWindows);
   const [iconPositions, setIconPositions] =
-    useState<Record<AppId, IconPosition>>(initialIconPositions);
+    useState<Record<AppId, IconPosition>>(() => getDefaultIconPositions());
   const [geekNewsItems, setGeekNewsItems] = useState<GeekNewsItem[]>([]);
   const [isGeekNewsLoading, setIsGeekNewsLoading] = useState(true);
   const [isGeekNewsPopupOpen, setIsGeekNewsPopupOpen] = useState(true);
@@ -367,6 +386,17 @@ export function DesktopShell() {
       },
     }),
   );
+
+  useEffect(() => {
+    function syncDefaultIconPositions() {
+      setIconPositions(getDefaultIconPositions());
+    }
+
+    syncDefaultIconPositions();
+    window.addEventListener("resize", syncDefaultIconPositions);
+
+    return () => window.removeEventListener("resize", syncDefaultIconPositions);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();

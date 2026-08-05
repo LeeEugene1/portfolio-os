@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import { type MouseEvent, useEffect, useState } from "react";
-import { CalculatorApp } from "./calculator/calculator-app";
 import { PomodoroApp } from "./pomodoro/pomodoro-app";
 
 export { StoreApp } from "./store-app";
@@ -837,5 +836,3 @@ export function GeekNewsApp({
     </section>
   );
 }
-
-export { CalculatorApp };

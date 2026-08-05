@@ -121,6 +121,29 @@ a {
   font-weight: 700;
 }
 
+@media (max-height: 760px) and (min-width: 721px) {
+  .desktop-shell {
+    padding: 16px;
+  }
+
+  .desktop-icon {
+    width: 78px;
+    min-height: 78px;
+    gap: 5px;
+    padding: 6px 4px;
+  }
+
+  .desktop-icon-tile {
+    width: 42px;
+    height: 42px;
+  }
+
+  .desktop-icon span:last-child {
+    max-width: 70px;
+    font-size: 12px;
+  }
+}
+
 .window-layer {
   position: absolute;
   inset: 0 0 76px;

@@ -32,11 +32,6 @@ Unit 테스트는 브라우저 렌더링보다 상태 전이와 계산 정확성
   - 수량이 0 이하가 되지 않는 방어 동작.
   - 장바구니 총 수량과 총액 계산.
   - `localStorage` 저장값 복원.
-- 계산기 로직:
-  - 덧셈, 뺄셈, 곱셈, 나눗셈.
-  - 연속 입력과 연산자 변경.
-  - 초기화.
-  - 0 나누기 또는 잘못된 입력의 표시 정책.
 - 정적 데이터:
   - Store 상품 데이터에 필수 필드가 있는지.
   - Portfolio 프로젝트 데이터에 표시용 필드가 있는지.
@@ -49,7 +44,7 @@ Component 테스트는 React Testing Library 기준으로 사용자 관점의 �
 대상:
 
 - OS 데스크톱:
-  - Portfolio, Store, Resume, Contact, Calculator 아이콘 렌더링.
+  - Portfolio, Store, Resume, Contact, Pomodoro, Blog, GeekNews 아이콘 렌더링.
   - 아이콘 라벨과 접근 가능한 이름 제공.
   - 첫 로드 시 Portfolio 창 자동 표시.
 - 창 시스템:
@@ -70,11 +65,6 @@ Component 테스트는 React Testing Library 기준으로 사용자 관점의 �
 - Contact 앱:
   - 이메일과 외부 프로필 링크 렌더링.
   - 메일 링크가 명확한 `mailto:` 진입점을 제공.
-- Calculator 앱:
-  - 숫자와 연산자 버튼 렌더링.
-  - 기본 사칙연산 결과 표시.
-  - 초기화 버튼 동작.
-
 ## 웹 E2E 테스트
 
 Playwright E2E는 실제 브라우저에서 MVP 핵심 흐름을 검증합니다.
@@ -86,11 +76,13 @@ Playwright E2E는 실제 브라우저에서 MVP 핵심 흐름을 검증합니다
 3. Store 아이콘을 클릭하거나 탭하면 Store 창이 열린다.
 4. 상품을 장바구니에 추가하면 수량과 합계가 갱신된다.
 5. 새로고침 후에도 `localStorage` 기반 장바구니가 유지된다.
-6. Calculator 아이콘을 열고 기본 사칙연산을 수행한다.
-7. Resume 아이콘을 열고 이력서 진입 링크를 확인한다.
-8. Contact 아이콘을 열고 이메일과 외부 프로필 링크를 확인한다.
-9. 여러 창을 연 뒤 다른 창을 선택하면 포커스가 변경된다.
-10. 창 닫기 후 해당 앱 콘텐츠가 화면에서 사라진다.
+6. Pomodoro 아이콘을 열고 todo 기반 집중 타이머를 조작한다.
+7. Blog 아이콘을 열고 블로그 iframe 진입을 확인한다.
+8. GeekNews 팝업 항목이 원문 링크를 제공하는지 확인한다.
+9. Resume 아이콘을 열고 이력서 진입 링크를 확인한다.
+10. Contact 아이콘을 열고 이메일과 외부 프로필 링크를 확인한다.
+11. 여러 창을 연 뒤 다른 창을 선택하면 포커스가 변경된다.
+12. 창 닫기 후 해당 앱 콘텐츠가 화면에서 사라진다.
 
 E2E에서 확인할 품질 기준:
 
@@ -117,7 +109,6 @@ Playwright viewport 기준으로 PC 브라우저, 모바일 브라우저, WebVie
 - 모바일에서는 창이 전체 화면 또는 작은 화면에 맞는 단순화 레이아웃으로 표시된다.
 - 텍스트, 아이콘, 버튼이 가로 스크롤을 만들지 않는다.
 - Store 상품 목록과 장바구니 UI가 작은 화면에서 읽히고 조작된다.
-- Calculator 버튼 그리드가 작은 화면에서 잘리지 않는다.
 - Resume, Contact 링크가 터치 가능한 크기와 간격을 가진다.
 - Flutter WebView에 가까운 viewport에서도 첫 화면과 핵심 앱 진입이 가능하다.
 
@@ -137,13 +128,12 @@ Flutter 앱은 제품 UI를 중복 구현하지 않고 Vercel production URL을 
 - 웹앱 로딩 중 로딩 상태가 표시된다.
 - 네트워크 오류 또는 로드 실패 시 에러 상태가 표시된다.
 - Android back button이 WebView history 뒤로 가기 또는 앱 종료 정책에 맞게 동작한다.
-- Portfolio 기본 오픈, Store 장바구니, Calculator, Resume, Contact 흐름을 WebView 안에서 사용할 수 있다.
+- Portfolio 기본 오픈, Store 장바구니, Pomodoro, Blog, GeekNews, Resume, Contact 흐름을 WebView 안에서 사용할 수 있다.
 - Contact의 이메일 링크와 외부 프로필 링크가 WebView 정책에 막히지 않는다.
 
 모바일 셸에서 검증하지 않는 것:
 
 - 장바구니 상태 관리 재구현.
-- 계산기 로직 재구현.
 - 반응형 레이아웃의 별도 Flutter 구현.
 - 백엔드 API 또는 인증.
 
