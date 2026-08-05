@@ -12,10 +12,10 @@ Flutter App
               ├─ OS desktop shell
               ├─ Window system
               ├─ App icons
-              └─ Portfolio / Store / Resume / Contact / Calculator
+              └─ Portfolio / Store / Resume / Contact / Pomodoro / Blog / GeekNews
 ```
 
-반응형 UI, 앱 아이콘, 프로그램 창, 장바구니, 계산기 등 제품 기능은 모두 `apps/web` 안에서 구현합니다. `apps/mobile-shell`은 웹앱을 로드하고 모바일 앱 패키징에 필요한 네이티브 셸 동작만 담당합니다.
+반응형 UI, 앱 아이콘, 프로그램 창, 장바구니 등 제품 기능은 모두 `apps/web` 안에서 구현합니다. `apps/mobile-shell`은 웹앱을 로드하고 모바일 앱 패키징에 필요한 네이티브 셸 동작만 담당합니다.
 
 ## 모노레포 구조
 
@@ -40,13 +40,12 @@ docs/
 ### apps/web
 
 - OS 스타일 바탕화면을 렌더링합니다.
-- Portfolio, Store, Resume, Contact, Calculator 앱 아이콘을 렌더링합니다.
+- Portfolio, Store, Resume, Contact, Pomodoro, Blog, GeekNews 앱 아이콘을 렌더링합니다.
 - 앱 아이콘 클릭/탭으로 프로그램 창을 엽니다.
 - 창 열기, 닫기, 포커스, 앞으로 가져오기 동작을 담당합니다.
 - 첫 로드 시 Portfolio 창을 자동 오픈합니다.
 - PC 브라우저, 모바일 브라우저, Flutter WebView에 맞는 반응형 레이아웃을 담당합니다.
 - 정적 상품 데이터와 `localStorage` 기반 비회원 장바구니를 담당합니다.
-- 계산기 상태와 연산을 담당합니다.
 - Resume, Contact 진입 UI와 외부 링크 동작을 제공합니다.
 - Vercel 배포 대상입니다.
 
@@ -57,7 +56,7 @@ docs/
 - 로딩/에러 상태를 처리합니다.
 - Android APK를 빌드합니다.
 - 제품 UI를 중복 구현하지 않습니다.
-- 장바구니, 계산기, 창 상태 같은 제품 상태를 직접 관리하지 않습니다.
+- 장바구니, 창 상태 같은 제품 상태를 직접 관리하지 않습니다.
 - 반응형 레이아웃을 직접 구현하지 않습니다.
 - 백엔드 API 역할을 하지 않습니다.
 
@@ -82,7 +81,7 @@ docs/
 apps/web/
   app/                 Next.js App Router 엔트리
   src/
-    apps/              Portfolio, Store, Resume, Contact, Calculator
+    apps/              Portfolio, Store, Resume, Contact, Pomodoro, Blog, GeekNews
     components/        공통 UI 컴포넌트
     desktop/           OS 바탕화면, 앱 아이콘, 창 시스템
     data/              정적 상품 데이터와 포트폴리오 데이터
@@ -102,7 +101,6 @@ apps/web/
 - 앱별 열림 여부.
 - 비회원 장바구니 아이템.
 - 장바구니 수량과 합계 계산.
-- 계산기 입력값과 연산 상태.
 
 MVP 상태는 클라이언트에서 관리합니다. 서버 세션, DB, 인증 기반 상태는 후속 확장 범위입니다.
 

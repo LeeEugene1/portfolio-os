@@ -52,7 +52,6 @@ describe("DesktopShell", () => {
       "Store",
       "Resume",
       "Contact",
-      "Calculator",
       "Pomodoro",
       "Blog",
       "GeekNews",
@@ -301,13 +300,13 @@ describe("DesktopShell", () => {
   it("renders the focused window first for stacked mobile layout", () => {
     render(<DesktopShell />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Open Calculator" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Contact" }));
 
     expect(
       screen.getByRole("region", { name: "Open windows" }),
     ).toHaveAttribute("data-window-count", "2");
     expect(screen.getAllByRole("dialog")[0]).toHaveAccessibleName(
-      "Calculator",
+      "Contact",
     );
     expect(screen.getAllByRole("dialog")[1]).toHaveAttribute(
       "data-stack-index",

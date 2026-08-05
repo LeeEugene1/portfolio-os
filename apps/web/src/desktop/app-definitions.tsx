@@ -1,6 +1,5 @@
 import {
   BriefcaseBusiness,
-  Calculator,
   FileText,
   Mail,
   Rss,
@@ -11,7 +10,6 @@ import {
 } from "lucide-react";
 import {
   BlogApp,
-  CalculatorApp,
   ContactApp,
   GeekNewsApp,
   PomodoroApp,
@@ -26,7 +24,6 @@ export type AppId =
   | "store"
   | "resume"
   | "contact"
-  | "calculator"
   | "pomodoro"
   | "blog"
   | "geeknews";
@@ -83,15 +80,6 @@ export const desktopApps: DesktopApp[] = [
     defaultSize: { width: 380, height: 190 },
     defaultPosition: { x: 610, y: 190 },
     content: ContactApp,
-  },
-  {
-    id: "calculator",
-    label: "Calculator",
-    title: "Calculator",
-    icon: Calculator,
-    defaultSize: { width: 300, height: 500 },
-    defaultPosition: { x: 760, y: 84 },
-    content: CalculatorApp,
   },
   {
     id: "pomodoro",
